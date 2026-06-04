@@ -76,6 +76,148 @@ const parseSubjectAndType = (subj) => {
   return { subject: subj, materialType: 'Notes' };
 };
 
+// ─── Allowed student names for download validation ───────────────────────────
+const ALLOWED_NAMES = [
+  { first: 'OM', last: 'AKEN' },
+  { first: 'AJINKYA', last: 'AKOLKAR' },
+  { first: 'HARSHAD', last: 'ANECHA' },
+  { first: 'MADHURA', last: 'BANKAR' },
+  { first: 'ANIKET', last: 'BELEKAR' },
+  { first: 'SHRIKRUSHNA', last: 'BHAPKAR' },
+  { first: 'ONKAR', last: 'BHOSALE' },
+  { first: 'UMESH', last: 'BHUSARI' },
+  { first: 'DARSHANA', last: 'BITLA' },
+  { first: 'TEJASWINI', last: 'BOBADE' },
+  { first: 'VIMAL', last: 'BORANA' },
+  { first: 'VAIBHAV', last: 'BORUDE' },
+  { first: 'MAHENDRA', last: 'BUDHA' },
+  { first: 'RUSHIKESH', last: 'CHOBHE' },
+  { first: 'KRUSHNA', last: 'DARANDALE' },
+  { first: 'JANHVI', last: 'DATRANGE' },
+  { first: 'AKSHAY', last: 'DHAGE' },
+  { first: 'RANJIT', last: 'DHALE' },
+  { first: 'AAKANKSHA', last: 'DHOBALE' },
+  { first: 'SHEKHAR', last: 'DIVATE' },
+  { first: 'VIKAS', last: 'DUCHE' },
+  { first: 'RUTUJA', last: 'DUDHAT' },
+  { first: 'ANUSHKA', last: 'GANGEKAR' },
+  { first: 'SHRADDHA', last: 'GARUD' },
+  { first: 'BHAKTI', last: 'GAWADE' },
+  { first: 'OM', last: 'GAWALI' },
+  { first: 'PUJA', last: 'GAWALI' },
+  { first: 'TEJAS', last: 'GAYVAL' },
+  { first: 'YASH', last: 'GOYAL' },
+  { first: 'ANIKET', last: 'GUNJAL' },
+  { first: 'SARTHAK', last: 'INGLE' },
+  { first: 'SONALI', last: 'JADHAV' },
+  { first: 'HARSHVARDHAN', last: 'KALE' },
+  { first: 'BRAMHA', last: 'KALE' },
+  { first: 'YOGINI', last: 'KALE' },
+  { first: 'YASHRAJ', last: 'KALE' },
+  { first: 'NAGESH', last: 'KALE' },
+  { first: 'PRAJKTA', last: 'KAMBLE' },
+  { first: 'SAKSHI', last: 'KASAR' },
+  { first: 'PRASAD', last: 'KOLSE' },
+  { first: 'ROHAN', last: 'KUSMUDE' },
+  { first: 'TUSHAR', last: 'LAHANE' },
+  { first: 'SIDDHI', last: 'LANDE' },
+  { first: 'PRAJAKTA', last: 'LIPANE' },
+  { first: 'SUCHITA', last: 'MOKATE' },
+  { first: 'VAISHNAVI', last: 'MORE' },
+  { first: 'SHARWARI', last: 'MUNTODE' },
+  { first: 'PAVAN', last: 'NAVSUPE' },
+  { first: 'PRATIK', last: 'NIKALJE' },
+  { first: 'DHANWANTARI', last: 'PACHE' },
+  { first: 'PAYAL', last: 'PAGIRE' },
+  { first: 'SARTHAK', last: 'PAIMODE' },
+  { first: 'SUJEET', last: 'PANSAMBAL' },
+  { first: 'DARSHAN', last: 'PARAB' },
+  { first: 'REVA', last: 'PARATE' },
+  { first: 'MUSKAN', last: 'PATHAN' },
+  { first: 'PAYAL', last: 'PATHARE' },
+  { first: 'ADITYA', last: 'PATIL' },
+  { first: 'MRUNAL', last: 'PAWAR' },
+  { first: 'CHAITANYA', last: 'PAWAR' },
+  { first: 'KAVERI', last: 'PAWAR' },
+  { first: 'SAKSHI', last: 'POTE' },
+  { first: 'OMKAR', last: 'PRADHAN' },
+  { first: 'ROHIT', last: 'PUNDE' },
+  { first: 'SHREYASH', last: 'RAJPURE' },
+  { first: 'SHUBHANGI', last: 'RATHOD' },
+  { first: 'MAYURI', last: 'SABALE' },
+  { first: 'RISHA', last: 'SACHADE' },
+  { first: 'DIVYA', last: 'SARODE' },
+  { first: 'SIDDHESH', last: 'SAVARE' },
+  { first: 'KARAN', last: 'SAWANT' },
+  { first: 'AMAN', last: 'SHAIKH' },
+  { first: 'VAISHNAVI', last: 'SHELKE' },
+  { first: 'TANUJA', last: 'SHELKE' },
+  { first: 'DIPAK', last: 'SHELKE' },
+  { first: 'PAYAL', last: 'SHERE' },
+  { first: 'YASHWANT', last: 'SHETE' },
+  { first: 'SHUBHAM', last: 'SHINDE' },
+  { first: 'AVINASH', last: 'SHINDE' },
+  { first: 'SAJAL', last: 'SHIRSATH' },
+  { first: 'AKASH', last: 'SHITOLE' },
+  { first: 'SANWAR', last: 'SINGH' },
+  { first: 'RENUKA', last: 'TAKALE' },
+  { first: 'AADITI', last: 'TAKATE' },
+  { first: 'ROHINI', last: 'WAGHADE' },
+  { first: 'PRAGATI', last: 'WALKE' },
+  { first: 'VAISHNAVI', last: 'WAYKAR' },
+  { first: 'VAISHNAVI', last: 'YADAV' },
+];
+
+// ─── Levenshtein distance (handles typos / spelling mistakes) ─────────────────
+const levenshtein = (a, b) => {
+  const m = a.length, n = b.length;
+  const dp = Array.from({ length: m + 1 }, (_, i) => Array(n + 1).fill(0).map((__, j) => j === 0 ? i : 0));
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      dp[i][j] = a[i - 1] === b[j - 1]
+        ? dp[i - 1][j - 1]
+        : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+    }
+  }
+  return dp[m][n];
+};
+
+/**
+ * Returns true if the entered name is close enough to any name in ALLOWED_NAMES.
+ * Strategy:
+ *  1. Compare the full entered name against each allowed full name (tolerates up to
+ *     25% character edits of the longer string, min 2).
+ *  2. If multiple words entered, also try matching first-token → first name AND
+ *     last-token → last name independently with a tighter per-word threshold.
+ */
+const isNameAllowed = (enteredName) => {
+  const norm = enteredName.trim().toUpperCase().replace(/\s+/g, ' ');
+  const tokens = norm.split(' ').filter(t => t.length > 0);
+  if (tokens.length === 0) return false;
+
+  for (const { first, last } of ALLOWED_NAMES) {
+    const fullAllowed = `${first} ${last}`;
+
+    // ── Full-name fuzzy match ──────────────────────────────────────────────
+    const fullDist = levenshtein(norm, fullAllowed);
+    const fullThreshold = Math.max(2, Math.floor(fullAllowed.length * 0.25));
+    if (fullDist <= fullThreshold) return true;
+
+    // ── Token-level match (first word ≈ firstName AND last word ≈ lastName) ─
+    if (tokens.length >= 2) {
+      const entFirst = tokens[0];
+      const entLast = tokens[tokens.length - 1];
+      const fThresh = Math.max(1, Math.floor(first.length * 0.3));
+      const lThresh = Math.max(1, Math.floor(last.length * 0.3));
+      if (levenshtein(entFirst, first) <= fThresh && levenshtein(entLast, last) <= lThresh) {
+        return true;
+      }
+    }
+  }
+  return false;
+};
+
 export default function App() {
   const [activeView, setActiveView] = useState('subjects'); // subjects | preview | admin
   const [subjects, setSubjects] = useState([]);
@@ -247,7 +389,13 @@ export default function App() {
     setDownloadError('');
 
     if (!downloadName.trim()) {
-      setDownloadError('Name is required');
+      setDownloadError('Please enter your name to continue.');
+      return;
+    }
+
+    // ── Name whitelist validation ──────────────────────────────────────────
+    if (!isNameAllowed(downloadName)) {
+      setDownloadError("⚠️ Don't use a fake name. Please use your real name to download.");
       return;
     }
 
@@ -1200,11 +1348,11 @@ export default function App() {
                       <label style={{ display: 'block', marginBottom: '8px', fontSize: '0.875rem', fontWeight: '500' }}>Name</label>
                       <input
                         type="text"
-                        placeholder="Your Name"
+                        placeholder="Your first and last Name"
                         value={downloadName}
                         onChange={(e) => { setDownloadName(e.target.value); if (downloadError) setDownloadError(''); }}
                         disabled={isSubmitting}
-                        className={downloadError && !downloadName.trim() ? 'error' : ''}
+                        className={downloadError ? 'error' : ''}
                       />
                     </div>
                     <div className="input-group" style={{ textAlign: 'left' }}>
@@ -1230,7 +1378,7 @@ export default function App() {
                         }}
                       ></textarea>
                     </div>
-                    {downloadError && <span className="error-text" style={{ display: 'block', marginBottom: '12px' }}>{downloadError}</span>}
+                    {downloadError && <span className="error-text" style={{ marginBottom: '12px' }}>{downloadError}</span>}
                     <button type="submit" className="btn btn-primary w-full" style={{ justifyContent: 'center' }} disabled={isSubmitting}>
                       {isSubmitting ? 'Processing...' : 'Submit & Download'}
                     </button>
@@ -1285,7 +1433,7 @@ export default function App() {
                       <input
                         type="text"
                         name="name"
-                        placeholder="Your Name"
+                        placeholder="Your first and last Name"
                         required
                       />
                     </div>
@@ -1492,7 +1640,7 @@ export default function App() {
                       placeholder="Student Name"
                     />
                   </div>
-                  
+
                   <div className="input-group" style={{ textAlign: 'left' }}>
                     <label style={{ display: 'block', marginBottom: '8px', fontSize: '0.875rem', fontWeight: '500' }}>Class & Semester</label>
                     <div style={{ display: 'flex', gap: '12px', marginBottom: '12px' }}>
