@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, FileText, X, ArrowLeft, Lock, Download, CheckCircle, Shield, User, Trash2, Plus, Mail, Search, MessageSquare, Moon, Sun, UploadCloud, Edit } from 'lucide-react';
+import { BookOpen, FileText, X, ArrowLeft, Lock, Download, CheckCircle, Shield, User, Trash2, Plus, Mail, Search, MessageSquare, Moon, Sun, UploadCloud, Edit, ArrowUpRight } from 'lucide-react';
 import { createClient } from '@supabase/supabase-js';
 import { Document, Page, pdfjs } from 'react-pdf';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
@@ -231,6 +231,7 @@ export default function App() {
   const [downloadFeedback, setDownloadFeedback] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState('');
 
   // Edit Contribution State
@@ -413,8 +414,6 @@ export default function App() {
     if (!error) {
       setIsSubmitting(false);
       setIsSuccess(true);
-      // Trigger download immediately
-      handleDownload();
     } else {
       setIsSubmitting(false);
       alert("Error saving feedback. Please try again.");
@@ -422,7 +421,8 @@ export default function App() {
   };
 
   const handleDownload = async () => {
-    if (!currentPdfUrl) return;
+    if (!currentPdfUrl || isDownloading) return;
+    setIsDownloading(true);
     try {
       const response = await fetch(currentPdfUrl);
       if (!response.ok) throw new Error('Network response was not ok');
@@ -445,6 +445,8 @@ export default function App() {
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
+    } finally {
+      setIsDownloading(false);
     }
   };
 
@@ -452,6 +454,7 @@ export default function App() {
     setIsModalOpen(false);
     setTimeout(() => {
       setIsSuccess(false);
+      setIsDownloading(false);
       setDownloadName('');
       setDownloadFeedback('');
       setDownloadError('');
@@ -1328,7 +1331,7 @@ export default function App() {
             onClick={closeModal}
           >
             <motion.div
-              className="modal-content"
+              className={`modal-content${isSuccess ? ' thankyou-modal' : ''}`}
               initial={{ scale: 0.95, y: 15 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.95, y: 15 }}
@@ -1385,14 +1388,61 @@ export default function App() {
                   </form>
                 </motion.div>
               ) : (
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                  <div className="modal-icon" style={{ background: '#171717', color: '#FFFFFF' }}><CheckCircle size={28} /></div>
-                  <h3 style={{ fontSize: '1.5rem', marginBottom: '12px', fontWeight: '600' }}>Feedback Saved</h3>
-                  <p style={{ color: 'var(--text-secondary)', marginBottom: '32px', fontSize: '0.95rem' }}>
-                    Thank you! Your download should start automatically. Click below if it didn't:
+                <motion.div
+                  className="thankyou-popup"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.28, ease: 'easeOut' }}
+                >
+                  <h3 className="thankyou-title">
+                    Thank You <span className="thankyou-name">{downloadName.trim()}</span> for Using Notes Grid! ❤️
+                  </h3>
+                  <p className="thankyou-lead">
+                    Your support helps this little project grow!
                   </p>
-                  <button className="btn btn-primary w-full" style={{ justifyContent: 'center' }} onClick={handleDownload}>
-                    Download Now <Download size={18} />
+                  <p className="thankyou-body">
+                    Enjoying Notes Grid? Share it with your friends and classmates, contribute useful study materials, and help make learning easier for everyone.
+                  </p>
+                  <div className="thankyou-social">
+                    <p className="thankyou-follow">Also, follow me on Instagram to stay updated</p>
+                    <a
+                      href="https://www.instagram.com/_om.gawali_"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="thankyou-ig-link"
+                    >
+                      <svg
+                        className="thankyou-ig-logo"
+                        viewBox="0 0 24 24"
+                        width="18"
+                        height="18"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <defs>
+                          <linearGradient id="ig-logo-gradient" x1="2" y1="22" x2="22" y2="2" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stopColor="#F58529" />
+                            <stop offset="35%" stopColor="#DD2A7B" />
+                            <stop offset="70%" stopColor="#8134AF" />
+                            <stop offset="100%" stopColor="#515BD4" />
+                          </linearGradient>
+                        </defs>
+                        <rect x="2" y="2" width="20" height="20" rx="6" fill="url(#ig-logo-gradient)" />
+                        <circle cx="12" cy="12" r="4.2" stroke="#FFFFFF" strokeWidth="1.9" />
+                        <circle cx="17.3" cy="6.7" r="1.25" fill="#FFFFFF" />
+                      </svg>
+                      <span>@_om.gawali_</span>
+                      <ArrowUpRight size={15} className="thankyou-ig-arrow" />
+                    </a>
+                    <p className="thankyou-signature">-Om Gawali</p>
+                  </div>
+                  <button
+                    className="btn btn-primary w-full thankyou-download-btn"
+                    onClick={handleDownload}
+                    disabled={isDownloading}
+                  >
+                    <Download size={18} />
+                    <span>{isDownloading ? 'Downloading...' : 'Download'}</span>
                   </button>
                 </motion.div>
               )}
