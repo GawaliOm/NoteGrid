@@ -832,12 +832,12 @@ body {
 
 .thankyou-name {
   display: inline-block;
-  padding: 1px 8px;
+  /* padding: 1px 8px; */
   /* border-radius: 7px; */
   /* background: linear-gradient(135deg, rgba(245, 133, 41, 0.16), rgba(221, 42, 123, 0.18), rgba(129, 52, 175, 0.16)); */
   /* border: 1px solid rgba(221, 42, 123, 0.22); */
   color: var(--text-primary);
-  font-weight: 750;
+  font-weight: 800;
 }
 
 .thankyou-lead {
