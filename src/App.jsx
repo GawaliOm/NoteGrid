@@ -1395,7 +1395,7 @@ export default function App() {
                   transition={{ duration: 0.28, ease: 'easeOut' }}
                 >
                   <h3 className="thankyou-title">
-                    Thank You <span className="thankyou-name">{downloadName.trim().split(" ")[0]}</span> for Using Notes Grid!
+                    Thank You <span className="thankyou-name">{downloadName.trim().toUpperCase().split(" ")[0]}</span> for Using Notes Grid!
                   </h3>
                   <p className="thankyou-lead">
                     Your support helps this little project grow!
